@@ -1,0 +1,37 @@
+ [package]
+name = "r5duomer"
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.82"
+description = "R5 DuoMer: two-layer protein candidate retrieval (sparse raw-AA minimizer seeding + dense single-channel R5 k-mer similarity ranking)"
+license = "MIT"
+readme = "README.md"
+keywords = ["bioinformatics", "protein", "minimizer", "kmer", "ortholog"]
+categories = ["science"]
+
+[[bin]]
+name = "r5duomer"
+path = "src/main.rs"
+
+[lib]
+name = "r5duomer"
+path = "src/lib.rs"
+
+[dependencies]
+clap = { version = "4.5", features = ["derive"] }
+rayon = "1.10"
+memmap2 = "0.9"
+hashbrown = "0.17"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+blake3 = { version = "1.8", default-features = false, features = ["std", "pure"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+
+[profile.bench]
+opt-level = 3
+lto = "thin"
