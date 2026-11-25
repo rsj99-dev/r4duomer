@@ -5,10 +5,10 @@
 //! * ASCII letters are upper-cased.
 //! * All whitespace, `-` (gap) and `.` (pseudo-gap) are **removed**.
 //! * Every other byte is kept verbatim. `X`, `B`, `Z`, `J`, `U`, `O` and `*`
-//!   are breakpoints: they never enter a k-mer and never receive an R5 class.
+//!   are breakpoints: they never enter a k-mer and never receive an R4 class.
 //!
 //! Keeping breakpoints in the stored sequence is required so that the reported
-//! sequence length stays the real residue count and so that R5/R5-DF statistics
+//! sequence length stays the real residue count and so that R5/R4-DF statistics
 //! can count them as non-standard residues.
 
 use std::path::Path;

@@ -278,7 +278,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "r5duomer"
+name = "r4duomer"
 version = "1.0.0"
 dependencies = [
  "blake3",

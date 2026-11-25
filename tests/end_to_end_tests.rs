@@ -3,11 +3,11 @@
 mod common;
 
 use common::*;
-use r5duomer::fasta::FastaRecord;
-use r5duomer::index::IndexReader;
-use r5duomer::minimizer::select::MinimizerParams;
-use r5duomer::result::QueryResult;
-use r5duomer::search::{search_batch, Layer2Params, SearchParams};
+use r4duomer::fasta::FastaRecord;
+use r4duomer::index::IndexReader;
+use r4duomer::minimizer::select::MinimizerParams;
+use r4duomer::result::QueryResult;
+use r4duomer::search::{search_batch, Layer2Params, SearchParams};
 
 fn search_on_pool(
     threads: usize,
@@ -40,7 +40,7 @@ fn build_fixture(label: &str, length: usize) -> Fixture {
     let base = random_protein(7, length);
     let variants: Vec<(&'static str, String)> = vec![
         ("exact_copy", base.clone()),
-        // Identical R5 symbol string, but the swapped prefix destroys raw 5-mers,
+        // Identical R4 symbol string, but the swapped prefix destroys raw 5-mers,
         // so it must still be retrievable through the untouched tail.
         (
             "same_r5_partial",
@@ -92,9 +92,9 @@ fn exact_copy_ranks_first_with_score_one() {
     let top = &result.rows[0];
     assert!((top.similarity.jaccard - 1.0).abs() < 1e-9);
     assert_eq!(top.similarity_rank, 1);
-    assert_eq!(top.status(), r5duomer::result::STATUS_RETRIEVED);
+    assert_eq!(top.status(), r4duomer::result::STATUS_RETRIEVED);
 
-    // The partial class swap keeps the complete R5 string, so it also scores 1.0.
+    // The partial class swap keeps the complete R4 string, so it also scores 1.0.
     // The documented id-based tie break puts "exact_copy" first.
     assert_eq!(ids[1], "same_r5_partial", "ranking was {ids:?}");
     assert!((result.rows[1].similarity.jaccard - 1.0).abs() < 1e-9);
@@ -124,7 +124,7 @@ fn exact_copy_ranks_first_with_score_one() {
 
 #[test]
 fn layer1_requires_exact_raw_minimizer_matches() {
-    // A full within-class swap keeps the R5 string identical but changes every
+    // A full within-class swap keeps the R4 string identical but changes every
     // raw amino acid, so Layer 1 (raw minimizers) cannot retrieve it.  This is a
     // documented recall property of the two-layer design, not a scoring bug.
     let base = random_protein(13, 220);
@@ -147,7 +147,7 @@ fn layer1_requires_exact_raw_minimizer_matches() {
 
 #[test]
 fn full_scan_ablation_recovers_what_layer1_missed() {
-    // The within-class swap has an identical R5 profile but no shared raw 5-mers.
+    // The within-class swap has an identical R4 profile but no shared raw 5-mers.
     // Layer 1 cannot retrieve it, while the explicit full-scan ablation can.
     let base = random_protein(17, 220);
     let swapped = swap_within_r5_class(&base);

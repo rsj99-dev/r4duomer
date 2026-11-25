@@ -125,7 +125,7 @@ impl RunSummary {
 /// Standard disclaimers attached to every run summary.
 pub fn standard_notes() -> Vec<String> {
     vec![
-        "r5_similarity_score is the IDF-weighted Jaccard similarity of R5 k-mer frequency vectors, not an alignment statistic.".to_string(),
+        "r5_similarity_score is the IDF-weighted Jaccard similarity of R4 k-mer frequency vectors, not an alignment statistic.".to_string(),
         "No E-value, bit score, percent identity or ortholog/paralog label is computed or implied by v1.0.".to_string(),
         "Candidates are retrieved by raw-amino-acid minimizers; Layer 2 scores only those candidates and never scans the whole database.".to_string(),
         "layer1_minimizer_score is used for recall ranking and the candidate budget only; it is not added to the Layer 2 score.".to_string(),

@@ -1,4 +1,4 @@
-//! Weighted Jaccard / Dice / containment over R5 k-mer frequency vectors.
+//! Weighted Jaccard / Dice / containment over R4 k-mer frequency vectors.
 //!
 //! Definitions (exactly as specified):
 //!
@@ -16,7 +16,7 @@
 //! target_containment= intersection / (t_weight + eps)
 //! ```
 //!
-//! These are R5 k-mer frequency similarity metrics, **not** alignment statistics.
+//! These are R4 k-mer frequency similarity metrics, **not** alignment statistics.
 //! They are never named `identity`, `bit_score` or `evalue`.
 
 use crate::util::hash::FastMap;

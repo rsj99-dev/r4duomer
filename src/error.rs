@@ -1,4 +1,4 @@
-//! Error types shared by all R5 DuoMer modules.
+//! Error types shared by all R4duomer modules.
 
 use std::path::{Path, PathBuf};
 

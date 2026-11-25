@@ -1,13 +1,12 @@
-//! Fixed R5 mapping tests (the mapping must never drift).
+//! Fixed R4 mapping tests (the mapping must never drift).
 
-use r5duomer::alphabet::r5::{self, R5_MAPPING_VERSION};
+use r4duomer::alphabet::r5::{self, R5_MAPPING_VERSION};
 
-const EXPECTED_GROUPS: [(u8, &str); 5] = [
+const EXPECTED_GROUPS: [(u8, &str); 4] = [
     (0, "DEKRHC"),
     (1, "ALMQ"),
     (2, "VIFWYT"),
-    (3, "P"),
-    (4, "NGS"),
+    (3, "PNGS"),
 ];
 
 #[test]
@@ -18,7 +17,7 @@ fn all_twenty_residues_map_to_the_documented_class() {
             assert_eq!(
                 r5::encode(letter),
                 Some(code),
-                "{} must map to R5 '{}'",
+                "{} must map to R4 '{}'",
                 letter as char,
                 r5::symbol(code)
             );
@@ -26,15 +25,15 @@ fn all_twenty_residues_map_to_the_documented_class() {
         }
     }
     assert_eq!(seen, 20);
-    assert_eq!(R5_MAPPING_VERSION, 1);
+    assert_eq!(R5_MAPPING_VERSION, 2);
 }
 
 #[test]
 fn spec_example_is_encoded_exactly() {
     let original = b"MVHAGLKPTNDERFY";
-    assert_eq!(r5::to_r5_string(original), "bcabebadceaaacc");
+    assert_eq!(r5::to_r5_string(original), "bcabdbadcdaaacc");
     let numeric: Vec<u8> = original.iter().filter_map(|&b| r5::encode(b)).collect();
-    assert_eq!(numeric, vec![1, 2, 0, 1, 4, 1, 0, 3, 2, 4, 0, 0, 0, 2, 2]);
+    assert_eq!(numeric, vec![1, 2, 0, 1, 3, 1, 0, 3, 2, 3, 0, 0, 0, 2, 2]);
 }
 
 #[test]
@@ -55,7 +54,7 @@ fn breakpoints_render_as_dashes_for_inspection() {
 }
 
 #[test]
-fn alphabet_has_exactly_five_states() {
-    assert_eq!(r5::R5_STATES, 5);
-    assert_eq!(r5::R5_SYMBOLS, *b"abcde");
+fn alphabet_has_exactly_four_states() {
+    assert_eq!(r5::R5_STATES, 4);
+    assert_eq!(r5::R5_SYMBOLS, *b"abcd");
 }

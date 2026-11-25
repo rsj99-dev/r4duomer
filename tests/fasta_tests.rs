@@ -3,8 +3,8 @@
 mod common;
 
 use common::*;
-use r5duomer::fasta::{extract_species, for_each_record, load_records, FastaRecord, SpeciesRule};
-use r5duomer::index::build_index;
+use r4duomer::fasta::{extract_species, for_each_record, load_records, FastaRecord, SpeciesRule};
+use r4duomer::index::build_index;
 
 #[test]
 fn normalises_case_gaps_and_whitespace() {
@@ -69,7 +69,7 @@ fn duplicate_ids_are_rejected_by_default() {
         &[("dup", "ACDEFGHIKL"), ("dup", "ACDEFGHIKL")],
     );
     let index = dir.join("dup.r5o");
-    let params = r5duomer::index::BuildParams::default();
+    let params = r4duomer::index::BuildParams::default();
     let error = build_index(&[fasta], &index, &params).unwrap_err();
     let message = format!("{error}");
     assert!(message.contains("duplicate id"), "{message}");
@@ -83,8 +83,8 @@ fn duplicate_ids_can_be_renamed() {
         &[("dup", "ACDEFGHIKL"), ("dup", "ACDEFGHIKL")],
     );
     let index = dir.join("dup.r5o");
-    let params = r5duomer::index::BuildParams {
-        duplicate_policy: r5duomer::index::DuplicatePolicy::Rename,
+    let params = r4duomer::index::BuildParams {
+        duplicate_policy: r4duomer::index::DuplicatePolicy::Rename,
         ..Default::default()
     };
     let report = build_index(&[fasta], &index, &params).unwrap();
@@ -101,7 +101,7 @@ fn empty_database_is_rejected() {
     let dir = temp_dir("fasta_nodb");
     let fasta = write_fasta(&dir.join("empty.faa"), &[]);
     let index = dir.join("empty.r5o");
-    let params = r5duomer::index::BuildParams::default();
+    let params = r4duomer::index::BuildParams::default();
     let error = build_index(&[fasta], &index, &params).unwrap_err();
     assert!(format!("{error}").contains("no FASTA records"));
 }

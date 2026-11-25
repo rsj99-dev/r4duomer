@@ -1,4 +1,4 @@
-//! Layer 2 scoring: weighted R5 k-mer frequency similarity.
+//! Layer 2 scoring: weighted R4 k-mer frequency similarity.
 //!
 //! This is the only candidate scoring mechanism of v1.0.  It compares two
 //! position-free frequency vectors; there is no collinear chaining, diagonal

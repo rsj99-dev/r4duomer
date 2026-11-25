@@ -10,7 +10,7 @@ use crate::scoring::Similarity;
 
 /// Status for candidates that were retrieved and successfully scored.
 pub const STATUS_RETRIEVED: &str = "retrieved_candidate";
-/// Status for candidates without a valid R5 k-mer vector (never a high score).
+/// Status for candidates without a valid R4 k-mer vector (never a high score).
 pub const STATUS_UNSCORED: &str = "unscored_invalid_sequence";
 
 /// One scored candidate row.
@@ -24,7 +24,7 @@ pub struct ScoredCandidate {
     /// 1-based rank of the candidate in the Layer 1 pre-sort.
     pub layer1_candidate_rank: u32,
     pub similarity: Similarity,
-    /// 1-based final rank by R5 similarity (stable secondary keys).
+    /// 1-based final rank by R4 similarity (stable secondary keys).
     pub similarity_rank: u32,
 }
 

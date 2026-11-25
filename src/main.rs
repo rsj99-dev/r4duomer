@@ -1,13 +1,13 @@
-//! `r5duomer` command-line entry point.
+//! `r4duomer` command-line entry point.
 
 use std::process::ExitCode;
 
 use clap::Parser;
-use r5duomer::cli::Cli;
+use r4duomer::cli::Cli;
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
-    match r5duomer::commands::run(cli) {
+    match r4duomer::commands::run(cli) {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
             eprintln!("error: {error}");

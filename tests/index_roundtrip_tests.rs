@@ -5,9 +5,9 @@ mod common;
 use std::fs;
 
 use common::*;
-use r5duomer::index::{build_index, BuildParams, IndexReader};
-use r5duomer::minimizer::select::{extract, MinimizerParams};
-use r5duomer::r5hash::kmer::unique_keys;
+use r4duomer::index::{build_index, BuildParams, IndexReader};
+use r4duomer::minimizer::select::{extract, MinimizerParams};
+use r4duomer::r5hash::kmer::unique_keys;
 
 fn sample_db() -> Vec<(&'static str, String)> {
     vec![
@@ -135,8 +135,8 @@ fn rebuilding_the_same_database_is_byte_identical() {
     let params = BuildParams {
         minimizer: MinimizerParams { k: 5, w: 4 },
         r5_k: 7,
-        species_rule: r5duomer::fasta::SpeciesRule::Auto,
-        duplicate_policy: r5duomer::index::DuplicatePolicy::Error,
+        species_rule: r4duomer::fasta::SpeciesRule::Auto,
+        duplicate_policy: r4duomer::index::DuplicatePolicy::Error,
     };
     build_index(&[fasta], &second, &params).unwrap();
     let first_bytes = fs::read(&test_index.index_path).unwrap();
@@ -219,12 +219,12 @@ fn r5_mapping_change_invalidates_the_index() {
         7,
     );
     let mut bytes = fs::read(&test_index.index_path).unwrap();
-    // R5 mapping version lives at byte 16
+    // R4 mapping version lives at byte 16
     bytes[16..20].copy_from_slice(&999u32.to_le_bytes());
     let broken = test_index.dir.join("bad_mapping.r5o");
     fs::write(&broken, &bytes).unwrap();
     let error = IndexReader::open(&broken).unwrap_err();
-    assert!(format!("{error}").contains("R5 mapping version"));
+    assert!(format!("{error}").contains("R4 mapping version"));
 }
 
 #[test]

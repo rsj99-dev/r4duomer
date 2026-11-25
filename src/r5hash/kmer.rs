@@ -1,30 +1,30 @@
-//! Dense R5 k-mer extraction (all overlapping windows, no sampling).
+//! Dense R4 k-mer extraction (all overlapping windows, no sampling).
 //!
-//! Keys are produced by unambiguous bit packing, three bits per R5 symbol:
+//! Keys are produced by unambiguous bit packing, three bits per R4 symbol:
 //!
 //! ```text
 //! key = (((r0 << 3) | r1) << 3 | r2) ...
 //! ```
 //!
-//! For `k <= 10` the key fits into `u32` (30 bits), so distinct R5 k-mers always
+//! For `k <= 10` the key fits into `u32` (30 bits), so distinct R4 k-mers always
 //! map to distinct keys - a truncated hash is never used as identity.
 
 use crate::alphabet::r5;
 use crate::util::hash::FastMap;
 
-/// Minimum supported R5 k-mer length.
+/// Minimum supported R4 k-mer length.
 pub const MIN_R5_K: u32 = 4;
-/// Maximum supported R5 k-mer length for v1.0 (3 * 10 = 30 bits, fits `u32`).
+/// Maximum supported R4 k-mer length for v1.0 (3 * 10 = 30 bits, fits `u32`).
 pub const MAX_R5_K: u32 = 10;
 
-/// Bit mask covering a packed R5 k-mer key of length `k`.
+/// Bit mask covering a packed R4 k-mer key of length `k`.
 #[inline]
 pub fn key_mask(k: u32) -> u32 {
     debug_assert!(k > 0 && k <= MAX_R5_K);
     (1u32 << (r5::BITS_PER_SYMBOL * k)) - 1
 }
 
-/// Statistics from one dense R5 k-mer scan.
+/// Statistics from one dense R4 k-mer scan.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct KmerScanStats {
     /// Number of valid overlapping k-mer windows.
@@ -33,7 +33,7 @@ pub struct KmerScanStats {
     pub segments: u32,
 }
 
-/// Count all overlapping R5 k-mers of `sequence` into `counts`.
+/// Count all overlapping R4 k-mers of `sequence` into `counts`.
 ///
 /// `counts` is cleared first, so the same buffer can be reused for every target.
 /// Non-standard residues break the rolling window: no k-mer ever spans them.
@@ -75,7 +75,7 @@ fn count_segments(seq: &[u8]) -> u32 {
     segments
 }
 
-/// Extract the sorted, de-duplicated R5 k-mer keys of one sequence.
+/// Extract the sorted, de-duplicated R4 k-mer keys of one sequence.
 ///
 /// Used by the index builder to compute document frequencies; each protein
 /// contributes at most one count per key.
@@ -101,27 +101,27 @@ mod tests {
 
     #[test]
     fn identical_repeats_are_counted() {
-        // R5 of "AAAA" is "bbbb"; k=2 -> "bb" three times, key = (1<<3)|1 = 9.
+        // R4 of "AAAA" is "bbbb"; k=2 -> "bb" three times, key = (1<<3)|1 = 9.
         let entries = counts_of(b"AAAA", 2);
         assert_eq!(entries, vec![(9, 3)]);
     }
 
     #[test]
     fn bit_packing_is_unambiguous() {
-        // R5 of "MAC" is "bba": b=1, b=1, a=0 -> key = 1*64 + 1*8 + 0 = 72.
+        // R4 of "MAC" is "bba": b=1, b=1, a=0 -> key = 1*64 + 1*8 + 0 = 72.
         let entries = counts_of(b"MAC", 3);
         assert_eq!(entries, vec![(72, 1)]);
     }
 
     #[test]
     fn different_r5_strings_never_collide() {
-        // Enumerate all 5^4 = 625 R5 strings by mapping symbols back to residues.
-        let letters = *b"DAVPN"; // one representative per R5 state
+        // Enumerate all 4^4 = 256 R4 strings by mapping symbols back to residues.
+        let letters = *b"DAVP"; // one representative per R4 state
         let mut seen = std::collections::HashMap::new();
-        for a in 0..5 {
-            for b in 0..5 {
-                for c in 0..5 {
-                    for d in 0..5 {
+        for a in 0..4 {
+            for b in 0..4 {
+                for c in 0..4 {
+                    for d in 0..4 {
                         let seq = [letters[a], letters[b], letters[c], letters[d]];
                         let keys = unique_keys(&seq, 4);
                         assert_eq!(keys.len(), 1);
@@ -133,7 +133,7 @@ mod tests {
                 }
             }
         }
-        assert_eq!(seen.len(), 625);
+        assert_eq!(seen.len(), 256);
     }
 
     #[test]

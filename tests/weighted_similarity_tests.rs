@@ -1,9 +1,9 @@
-//! Weighted R5 similarity scoring tests.
+//! Weighted R4 similarity scoring tests.
 
-use r5duomer::r5hash::frequency::{idf_from_df, FrequencyWeighting, IdfWeights};
-use r5duomer::r5hash::kmer::count_kmers;
-use r5duomer::scoring::{score_tables, Similarity, TfCap};
-use r5duomer::util::hash::FastMap;
+use r4duomer::r5hash::frequency::{idf_from_df, FrequencyWeighting, IdfWeights};
+use r4duomer::r5hash::kmer::count_kmers;
+use r4duomer::scoring::{score_tables, Similarity, TfCap};
+use r4duomer::util::hash::FastMap;
 
 fn table(sequence: &[u8], k: u32) -> FastMap<u32, u32> {
     let mut map: FastMap<u32, u32> = FastMap::default();

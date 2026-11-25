@@ -1,9 +1,9 @@
-//! Layer 2 dense R5 k-mer extraction tests.
+//! Layer 2 dense R4 k-mer extraction tests.
 
-use r5duomer::alphabet::r5::key_space;
-use r5duomer::r5hash::kmer::{count_kmers, unique_keys, MAX_R5_K, MIN_R5_K};
-use r5duomer::r5hash::query_table::QueryR5Table;
-use r5duomer::util::hash::FastMap;
+use r4duomer::alphabet::r5::key_space;
+use r4duomer::r5hash::kmer::{count_kmers, unique_keys, MAX_R5_K, MIN_R5_K};
+use r4duomer::r5hash::query_table::QueryR5Table;
+use r4duomer::util::hash::FastMap;
 
 fn counts(sequence: &[u8], k: u32) -> Vec<(u32, u32)> {
     let mut map: FastMap<u32, u32> = FastMap::default();
@@ -17,13 +17,13 @@ fn counts(sequence: &[u8], k: u32) -> Vec<(u32, u32)> {
 fn supported_range_matches_the_plan() {
     assert_eq!(MIN_R5_K, 4);
     assert_eq!(MAX_R5_K, 10);
-    assert_eq!(key_space(7), 78_125);
-    assert_eq!(key_space(8), 390_625);
+    assert_eq!(key_space(7), 16_384);
+    assert_eq!(key_space(8), 65_536);
 }
 
 #[test]
 fn dense_extraction_counts_every_overlapping_window() {
-    // R5 of "MACMAC" = bbabba; k=3 -> bba, bab, abb, bba
+    // R4 of "MACMAC" = bbabba; k=3 -> bba, bab, abb, bba
     let entries = counts(b"MACMAC", 3);
     assert_eq!(entries.iter().map(|(_, count)| count).sum::<u32>(), 4);
     assert_eq!(entries.len(), 3);
@@ -55,12 +55,12 @@ fn unique_keys_are_sorted_and_deduplicated() {
 
 #[test]
 fn all_r5_four_mers_map_to_distinct_keys() {
-    let representatives = *b"DAVPN";
+    let representatives = *b"DAVP";
     let mut seen = std::collections::HashSet::new();
-    for first in 0..5 {
-        for second in 0..5 {
-            for third in 0..5 {
-                for fourth in 0..5 {
+    for first in 0..4 {
+        for second in 0..4 {
+            for third in 0..4 {
+                for fourth in 0..4 {
                     let sequence = [
                         representatives[first],
                         representatives[second],
@@ -74,7 +74,7 @@ fn all_r5_four_mers_map_to_distinct_keys() {
             }
         }
     }
-    assert_eq!(seen.len(), 625);
+    assert_eq!(seen.len(), 256);
 }
 
 #[test]

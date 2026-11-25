@@ -6,7 +6,7 @@
 
 use crate::fasta::FastaRecord;
 
-const FINGERPRINT_DOMAIN: &[u8] = b"R5DUOMER-DB-FINGERPRINT-v1";
+const FINGERPRINT_DOMAIN: &[u8] = b"R5ORTHO-DB-FINGERPRINT-v1";
 
 /// 256-bit BLAKE3 database fingerprint.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

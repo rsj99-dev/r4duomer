@@ -1,6 +1,6 @@
 //! Layer 1 minimizer behaviour tests.
 
-use r5duomer::minimizer::select::{extract, MinimizerParams};
+use r4duomer::minimizer::select::{extract, MinimizerParams};
 
 fn params(k: u32, w: u32) -> MinimizerParams {
     MinimizerParams { k, w }

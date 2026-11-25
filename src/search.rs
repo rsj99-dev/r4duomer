@@ -1,7 +1,7 @@
 //! Per-query two-layer search pipeline.
 //!
 //! Layer 1 retrieves a bounded candidate list with raw-AA minimizers; Layer 2
-//! scores exactly those candidates with the single R5 dense k-mer channel and
+//! scores exactly those candidates with the single R4 dense k-mer channel and
 //! ranks them.  No other scoring signal is mixed in.
 
 use std::time::Instant;
@@ -134,7 +134,7 @@ pub fn search_one(
         ));
     }
 
-    // Primary key: R5 weighted Jaccard; stable secondary keys as documented.
+    // Primary key: R4 weighted Jaccard; stable secondary keys as documented.
     keyed_rows.sort_by(|(left_id, left), (right_id, right)| {
         rank_key(right.similarity.jaccard)
             .total_cmp(&rank_key(left.similarity.jaccard))

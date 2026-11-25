@@ -1,6 +1,6 @@
-# R5 DuoMer 算法说明（v1.0.0）
+# R4duomer 算法说明
 
-本文档描述 **R5 DuoMer v1.0.0** 的**实际实现**。所有参数名与 CLI 一致，所有分数定义与 `src/scoring/weighted_similarity.rs` 一致。
+本文档描述当前实现的**实际行为**。所有参数名与 CLI 一致，所有分数定义与 `src/scoring/weighted_similarity.rs` 一致。
 
 ---
 
@@ -15,7 +15,7 @@
 保留 `X`、`B`、`Z`、`J`、`U`、`O`、`*` 等字符是为了让序列长度等于真实残基数量，并让统计能报告非标准残基。它们在两层算法中**都是断点**：
 
 - 不映射到 20-AA 编码，不进入任何 K-mer；
-- 不映射到 R5 类，不进入任何 R5 K-mer。
+- 不映射到 R4 类，不进入任何 R4 K-mer。
 
 `>` 开头为空 header、header 之前出现序列、连续重复蛋白 ID 都会给出明确错误。重复 ID 可用 `--on-duplicate-id rename` 改为 `id#2`，新 header 形如 `id#2 <原 header 其余部分> id_renamed=id`。
 
@@ -63,7 +63,7 @@ S=15 T=16 V=17 W=18 Y=19
 索引文件结构（Little-endian，256 字节定长头 + 8 字节对齐分段）：
 
 ```text
-header      magic "R5DUOMER", index_version, aa_encoding_version,
+header      magic "R5ORTHO\0", index_version, aa_encoding_version,
             r5_mapping_version, r5_k, minimizer_k, minimizer_w,
             protein_count, residue_count, seed_count, posting_count,
             r5_df_count, source_file_count, blake3 指纹[32], 各分段偏移/长度
@@ -75,7 +75,7 @@ postings    varint 压缩 posting
 r5_df       12 字节定长记录（按 key 升序）
 ```
 
-加载时校验 magic、`index_version`、AA 编码版本、R5 映射版本、参数范围、`protein_count * 48 == protein_section_len`、`seed_count * 24 == seed_section_len`、`r5_df_count * 12 == r5_df_section_len`、每个分段都在文件内。任何不匹配都返回 `IndexIncompatible` / `IndexFormat`，不会静默复用。
+加载时校验 magic、`index_version`、AA 编码版本、R4 映射版本、参数范围、`protein_count * 48 == protein_section_len`、`seed_count * 24 == seed_section_len`、`r5_df_count * 12 == r5_df_section_len`、每个分段都在文件内。任何不匹配都返回 `IndexIncompatible` / `IndexFormat`，不会静默复用。
 
 ### 2.4 候选召回
 
@@ -111,31 +111,30 @@ r5_df       12 字节定长记录（按 key 升序）
 
 ---
 
-## 3. Layer 2：R5 稠密 K-mer 相似性
+## 3. Layer 2：R4 稠密 K-mer 相似性
 
-### 3.1 R5 编码
+### 3.1 R4 编码
 
-固定映射（`r5_mapping_version = 1`）：
+固定映射（`r5_mapping_version = 2`）：
 
 ```text
 D E K R H C -> a -> 0
 A L M Q     -> b -> 1
 V I F W Y T -> c -> 2
-P           -> d -> 3
-N G S       -> e -> 4
+P N G S     -> d -> 3
 ```
 
-其余字符为断点。R5 字符串示例：
+其余字符为断点。R4 字符串示例：
 
 ```text
 Original:  M V H A G L K P T N D E R F Y
-R5:        b c a b e b a d c e a a a c c
+R4:        b c a b d b a d c d a a a c c
 ```
 
 ### 3.2 打包与稠密提取
 
-- 每个 R5 符号 3 bit，`key = (((r0 << 3) | r1) << 3 | r2) ...`
-- `r5_k ∈ [4, 10]`，30 bit 放入 `u32`；不同 R5 K-mer 必有不同 key（无截断哈希）。
+- 每个 R4 符号 3 bit，`key = (((r0 << 3) | r1) << 3 | r2) ...`
+- `r5_k ∈ [4, 10]`，30 bit 放入 `u32`；不同 R4 K-mer 必有不同 key（无截断哈希）。
 - 对 Query 与 Target 都提取**全部重叠窗口**，不做 Minimizer、不做采样。
 - 断点会重置滚动窗口，K-mer 不跨越断点。
 
@@ -149,7 +148,7 @@ IDF(key)    = ln((N + 1) / (df_r5(key) + 1)) + 1
 w(key)      = IDF(key)                     # 或 --r5-frequency-weighting none 时为 1
 ```
 
-`df_r5(key)` 在 `build` 阶段统计：**每条蛋白对同一个 key 最多贡献一次**，因此与蛋白内重复窗口数无关。`r5_k`、R5 映射版本与数据库指纹都绑定在索引中。
+`df_r5(key)` 在 `build` 阶段统计：**每条蛋白对同一个 key 最多贡献一次**，因此与蛋白内重复窗口数无关。`r5_k`、R4 映射版本与数据库指纹都绑定在索引中。
 
 ### 3.4 加权交集与相似性
 
@@ -168,7 +167,7 @@ r5_target_containment = Intersection / (T_weight + eps)
 r5_similarity_score   = r5_weighted_jaccard
 ```
 
-`eps = 1e-12`。所有分数被限制在 `[0, 1]`。若 `Q_weight == 0` 或 `T_weight == 0`（该侧没有任何有效 R5 K-mer），分数记为 `NaN`，状态为 `unscored_invalid_sequence`，绝不会被当作高分。
+`eps = 1e-12`。所有分数被限制在 `[0, 1]`。若 `Q_weight == 0` 或 `T_weight == 0`（该侧没有任何有效 R4 K-mer），分数记为 `NaN`，状态为 `unscored_invalid_sequence`，绝不会被当作高分。
 
 **明确不存在的东西**：
 
@@ -192,7 +191,7 @@ r5_similarity_score   = r5_weighted_jaccard
 
 ## 4. 复杂度
 
-记一条序列长度 `L`，数据库蛋白数 `N`，Query 种子数 `S`，候选数 `C`，平均候选长度 `L_t`，R5 K-mer 长度 `k_r5`。
+记一条序列长度 `L`，数据库蛋白数 `N`，Query 种子数 `S`，候选数 `C`，平均候选长度 `L_t`，R4 K-mer 长度 `k_r5`。
 
 - Minimizer 提取：`O(L * w)`（`w ≤ 64`，实现为标量正确版本；可选择后续用单调队列优化）。
 - Layer 1：`O(S log N + Σ posting_len)`，posting 只解码 protein id。
@@ -205,7 +204,7 @@ r5_similarity_score   = r5_weighted_jaccard
 ## 5. 确定性与并发
 
 - Minimizer 哈希固定、无随机种子；leftmost tie-break。
-- R5 key 是精确 bit packing。
+- R4 key 是精确 bit packing。
 - 内部 `HashMap` 使用固定种子 hasher（`src/util/hash.rs`），迭代与浮点累加顺序稳定。
 - Query 并行（Rayon），每个线程复用 Query 表 / Target 表 / 加权缓冲；结果按输入顺序收集。
 - 最终排序包含 `target_id` 全序键，因此不同线程数输出逐字节一致（`tests/end_to_end_tests.rs` 与 `tests/cli_tests.rs` 均包含该断言）。
@@ -219,12 +218,11 @@ r5_similarity_score   = r5_weighted_jaccard
 | 20-AA 编码与 Minimizer | `src/alphabet/aa20.rs`、`src/minimizer/{encode,select}.rs` |
 | 压缩倒排索引、mmap、指纹校验 | `src/index/{builder,format,posting,reader}.rs`、`src/util/{compression,fingerprint}.rs` |
 | Layer 1 候选评分与预算 | `src/candidate/retrieve.rs` |
-| R5 映射与稠密 K-mer | `src/alphabet/r5.rs`、`src/r5hash/{kmer,query_table,matched}.rs` |
+| R4 映射与稠密 K-mer | `src/alphabet/r5.rs`、`src/r5hash/{kmer,query_table,matched}.rs` |
 | IDF / TF 饱和 | `src/r5hash/frequency.rs`、`src/scoring/weighted_similarity.rs` |
 | 加权 Jaccard / Dice / containment | `src/scoring/weighted_similarity.rs` |
 | 稳定排序与结果输出 | `src/search.rs`、`src/result/{tsv,summary}.rs` |
 | 参数与命令 | `src/cli.rs`、`src/commands.rs` |
-| 基准与消融脚本 | `scripts/benchmark.py`、`scripts/gen_synthetic.py`、`scripts/evaluate_ranking.py` |
 
 ---
 
@@ -239,7 +237,7 @@ r5_similarity_score   = r5_weighted_jaccard
 | 重复 ID（默认） | 构建失败并报告前 10 个重复 ID |
 | 重复 ID（rename） | `id#2` 形式重命名，header 记录 `id_renamed=` |
 | 查询无种子 | 0 候选，摘要 `query_minimizers=0`，不静默扫描全库 |
-| 候选无 R5 K-mer | 分数 `NaN`，状态 `unscored_invalid_sequence` |
+| 候选无 R4 K-mer | 分数 `NaN`，状态 `unscored_invalid_sequence` |
 | 索引版本/参数/指纹不符 | 拒绝加载 |
 | 高频种子 | IDF 降权；`skip` 策略下跳过并计数 |
 | posting 超阈值 | 跳过并计数，不溢出 |

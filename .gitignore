@@ -1,18 +1,5 @@
-# Build artifacts
 /target
-
-# Local benchmark inputs / intermediate outputs (regenerate with scripts/)
-/data
-/tmpdemo
-
-# Python cache
-__pycache__/
-*.pyc
-
-# Generated indexes and result tables
+**/*.rs.bk
+*.exe
+*.pdb
 *.r5o
-*.r5o.json
-/results.tsv
-/summary.tsv
-/summary.json
-/all_vs_all.tsv

@@ -61,7 +61,7 @@ impl IndexReader {
         let file_len = file.metadata().with_path(&path)?.len();
         if file_len < HEADER_SIZE as u64 {
             return Err(R5Error::IndexFormat(format!(
-                "'{}' is too small to be an R5 DuoMer index",
+                "'{}' is too small to be an R4duomer index",
                 path.display()
             )));
         }
@@ -260,11 +260,11 @@ impl IndexReader {
         let bytes = self
             .mmap
             .get(offset..offset + R5_DF_RECORD_SIZE)
-            .ok_or_else(|| R5Error::IndexFormat("R5 DF record outside file".to_string()))?;
+            .ok_or_else(|| R5Error::IndexFormat("R4 DF record outside file".to_string()))?;
         Ok((crate::index::format::get_u64(bytes, 0)?, get_u32(bytes, 8)?))
     }
 
-    /// Document frequency of one R5 k-mer key (0 when the key never occurs).
+    /// Document frequency of one R4 k-mer key (0 when the key never occurs).
     pub fn r5_df(&self, key: u32) -> u32 {
         let mut lo = 0u64;
         let mut hi = self.header.r5_df_count;

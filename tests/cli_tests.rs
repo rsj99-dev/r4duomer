@@ -1,4 +1,4 @@
-//! CLI end-to-end tests (build / search / inspect / r5-encode / all-vs-all).
+//! CLI end-to-end tests (build / search / inspect / r4-encode / all-vs-all).
 
 mod common;
 
@@ -8,10 +8,10 @@ use std::process::{Command, Output};
 use common::*;
 
 fn run_cli(arguments: &[&std::ffi::OsStr]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_r5duomer"))
+    Command::new(env!("CARGO_BIN_EXE_r4duomer"))
         .args(arguments)
         .output()
-        .expect("spawn r5duomer")
+        .expect("spawn r4duomer")
 }
 
 fn s(value: &str) -> &std::ffi::OsStr {
@@ -77,7 +77,7 @@ fn build_search_inspect_and_encode_work_end_to_end() {
     let inspect = run_cli(&[s("inspect"), s("--index"), index.as_os_str()]);
     assert_success(&inspect, "inspect");
     let inspect_text = String::from_utf8_lossy(&inspect.stdout);
-    assert!(inspect_text.contains("R5 mapping version"));
+    assert!(inspect_text.contains("R4 mapping version"));
     assert!(inspect_text.contains("proteins"));
 
     let mut outputs = Vec::new();
@@ -166,13 +166,13 @@ fn build_search_inspect_and_encode_work_end_to_end() {
     assert!(json.contains("not an alignment statistic"));
 
     let encode = run_cli(&[
-        s("r5-encode"),
+        s("r4-encode"),
         s("--input"),
         query_path.as_os_str(),
         s("--line-width"),
         s("0"),
     ]);
-    assert_success(&encode, "r5-encode");
+    assert_success(&encode, "r4-encode");
     let encoded = String::from_utf8(encode.stdout).unwrap();
     let encoded_lines: Vec<&str> = encoded.lines().collect();
     assert_eq!(encoded_lines[0], ">q1 protein [Homo sapiens]");
@@ -363,11 +363,11 @@ fn invalid_parameters_are_rejected() {
         db_path.as_os_str(),
         s("--out"),
         index.as_os_str(),
-        s("--r5-k"),
+        s("--r4-k"),
         s("2"),
         s("--quiet"),
     ]);
-    assert!(!bad_k.status.success(), "--r5-k 2 must be rejected");
+    assert!(!bad_k.status.success(), "--r4-k 2 must be rejected");
 
     let bad_tf = run_cli(&[
         s("build"),

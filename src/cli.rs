@@ -9,17 +9,16 @@ use crate::fasta::SpeciesRule;
 use crate::index::DuplicatePolicy;
 use crate::r5hash::frequency::FrequencyWeighting;
 
-/// R5 DuoMer: two-layer protein candidate retrieval and R5 similarity ranking.
+/// R4duomer: two-layer protein candidate retrieval and R4 similarity ranking.
 #[derive(Debug, Parser)]
 #[command(
-    name = "r5duomer",
+    name = "r4duomer",
     version,
-    about = "R5 DuoMer: sparse raw-AA minimizer retrieval + dense single-channel R5 k-mer similarity ranking",
-    long_about = "R5 DuoMer (r5duomer) is a Rust protein search tool. \
-Layer 1 retrieves candidates with sparse raw 20-AA minimizers; Layer 2 scores exactly \
-those candidates with dense R5 reduced-alphabet k-mer frequencies (IDF weighting, \
-TF saturation) and ranks them. Output scores are similarity metrics, not alignment \
-statistics: no E-value, bit score or identity is produced."
+    about = "R4duomer: raw-amino-acid minimizer retrieval + single-channel R4 dense k-mer similarity ranking",
+    long_about = "R4duomer is a Rust protein search tool. Layer 1 retrieves candidates with raw 20-AA \
+minimizers; Layer 2 scores exactly those candidates with dense R4 reduced-alphabet k-mer \
+frequencies (IDF weighting, TF saturation) and ranks them. Output scores are similarity \
+metrics, not alignment statistics: no E-value, bit score or identity is produced."
 )]
 pub struct Cli {
     #[command(subcommand)]
@@ -37,8 +36,8 @@ pub enum Command {
     AllVsAll(AllVsAllArgs),
     /// Print index metadata, parameters and database fingerprint
     Inspect(InspectArgs),
-    /// Print R5 encoded sequences for inspection
-    #[command(name = "r5-encode")]
+    /// Print R4 encoded sequences for inspection
+    #[command(name = "r4-encode")]
     R5Encode(R5EncodeArgs),
 }
 
@@ -86,11 +85,11 @@ pub struct Layer1Args {
 /// Layer 2 scoring parameters.
 #[derive(Debug, Clone, Args)]
 pub struct Layer2Args {
-    /// Per-protein cap for one R5 k-mer frequency (integer or 'unlimited')
+    /// Per-protein cap for one R4 k-mer frequency (integer or 'unlimited')
     #[arg(long, default_value = "4", value_name = "N|unlimited")]
     pub tf_cap: String,
 
-    /// R5 k-mer weighting: idf (database document frequency) or none (flat, ablation only)
+    /// R4 k-mer weighting: idf (database document frequency) or none (flat, ablation only)
     #[arg(
         long,
         default_value = "idf",
@@ -122,7 +121,7 @@ pub struct BuildArgs {
     #[arg(long, default_value_t = 4, value_name = "W")]
     pub minimizer_w: u32,
 
-    /// R5 k-mer length used for the stored document-frequency table (4-10)
+    /// R4 k-mer length used for the stored document-frequency table (4-10)
     #[arg(long, default_value_t = 7, value_name = "K")]
     pub r5_k: u32,
 
@@ -159,7 +158,7 @@ pub struct SearchArgs {
     #[arg(long = "query", required = true, num_args = 1.., value_name = "FASTA")]
     pub query: Vec<PathBuf>,
 
-    /// Index file produced by `r5duomer build`
+    /// Index file produced by `r4duomer build`
     #[arg(long, value_name = "INDEX")]
     pub index: PathBuf,
 
@@ -236,7 +235,7 @@ pub struct AllVsAllArgs {
     #[arg(long, default_value_t = 4, value_name = "W")]
     pub minimizer_w: u32,
 
-    /// R5 k-mer length (build only)
+    /// R4 k-mer length (build only)
     #[arg(long, default_value_t = 7, value_name = "K")]
     pub r5_k: u32,
 
@@ -287,7 +286,7 @@ pub struct AllVsAllArgs {
 
 #[derive(Debug, Args)]
 pub struct InspectArgs {
-    /// Index file produced by `r5duomer build`
+    /// Index file produced by `r4duomer build`
     #[arg(long, value_name = "INDEX")]
     pub index: PathBuf,
 }

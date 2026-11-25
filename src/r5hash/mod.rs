@@ -1,4 +1,4 @@
-//! Layer 2: single-channel R5 dense k-mer hashing.
+//! Layer 2: single-channel R4 dense k-mer hashing.
 //!
 //! There is exactly one Layer 2 channel (`R5`); no raw 20-AA dense channel exists
 //! and no positional information is stored or scored.

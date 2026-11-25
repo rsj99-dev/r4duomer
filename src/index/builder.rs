@@ -1,4 +1,4 @@
-//! Index construction (`r5duomer build`).
+//! Index construction (`r4duomer build`).
 
 use std::fs::File;
 use std::io::{BufWriter, Seek, SeekFrom, Write};
@@ -224,7 +224,7 @@ pub fn build_index(db_paths: &[PathBuf], out: &Path, params: &BuildParams) -> Re
     let started = Instant::now();
     if !(crate::r5hash::kmer::MIN_R5_K..=crate::r5hash::kmer::MAX_R5_K).contains(&params.r5_k) {
         return Err(R5Error::InvalidParameter(format!(
-            "--r5-k must be between {} and {} (got {})",
+            "--r4-k must be between {} and {} (got {})",
             crate::r5hash::kmer::MIN_R5_K,
             crate::r5hash::kmer::MAX_R5_K,
             params.r5_k
@@ -307,7 +307,7 @@ pub fn build_index(db_paths: &[PathBuf], out: &Path, params: &BuildParams) -> Re
     drop(pairs);
     drop(id_buffer);
 
-    // --- Layer 2: R5 document frequencies ----------------------------------
+    // --- Layer 2: R4 document frequencies ----------------------------------
     let r5_k = params.r5_k;
     let (df_map, _df_scratch, no_r5_kmers) = records
         .par_iter()

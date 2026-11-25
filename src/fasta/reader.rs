@@ -180,7 +180,7 @@ mod tests {
     use std::io::Write;
 
     fn write_temp(name: &str, content: &[u8]) -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join("r5duomer_fasta_tests");
+        let dir = std::env::temp_dir().join("r4duomer_fasta_tests");
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join(name);
         let mut file = File::create(&path).unwrap();

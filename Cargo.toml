@@ -1,20 +1,21 @@
- [package]
-name = "r5duomer"
+[package]
+name = "r4duomer"
 version = "1.0.0"
 edition = "2021"
 rust-version = "1.82"
-description = "R5 DuoMer: two-layer protein candidate retrieval (sparse raw-AA minimizer seeding + dense single-channel R5 k-mer similarity ranking)"
+description = "R4duomer v1.0.0: two-layer protein candidate retrieval (raw-AA minimizer seeds + single-channel four-class dense k-mer frequency similarity ranking)"
 license = "MIT"
+repository = "https://github.com/rsj99-dev/R4duomer"
 readme = "README.md"
 keywords = ["bioinformatics", "protein", "minimizer", "kmer", "ortholog"]
 categories = ["science"]
 
 [[bin]]
-name = "r5duomer"
+name = "r4duomer"
 path = "src/main.rs"
 
 [lib]
-name = "r5duomer"
+name = "r4duomer"
 path = "src/lib.rs"
 
 [dependencies]

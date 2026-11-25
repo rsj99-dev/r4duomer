@@ -7,9 +7,9 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use r5duomer::fasta::FastaRecord;
-use r5duomer::index::{build_index, BuildParams, BuildReport, DuplicatePolicy, IndexReader};
-use r5duomer::minimizer::MinimizerParams;
+use r4duomer::fasta::FastaRecord;
+use r4duomer::index::{build_index, BuildParams, BuildReport, DuplicatePolicy, IndexReader};
+use r4duomer::minimizer::MinimizerParams;
 
 static COUNTER: AtomicU64 = AtomicU64::new(0);
 
@@ -17,7 +17,7 @@ static COUNTER: AtomicU64 = AtomicU64::new(0);
 pub fn temp_dir(label: &str) -> PathBuf {
     let unique = COUNTER.fetch_add(1, Ordering::SeqCst);
     let path = std::env::temp_dir().join(format!(
-        "r5duomer_it_{}_{}_{}",
+        "r4duomer_it_{}_{}_{}",
         std::process::id(),
         label,
         unique
@@ -77,14 +77,14 @@ pub fn mutate_every(sequence: &str, every: usize) -> String {
     String::from_utf8(bytes).expect("mutated sequence")
 }
 
-/// Swap residues inside the same R5 class (should keep the R5 k-mer profile).
+/// Swap residues inside the same R4 class (should keep the R4 k-mer profile).
 pub fn swap_within_r5_class(sequence: &str) -> String {
     swap_prefix_within_r5_class(sequence, sequence.len())
 }
 
-/// Swap residues inside the same R5 class for the first `prefix_len` residues.
+/// Swap residues inside the same R4 class for the first `prefix_len` residues.
 ///
-/// The R5 symbol string stays identical, while the raw amino-acid k-mers inside
+/// The R4 symbol string stays identical, while the raw amino-acid k-mers inside
 /// the swapped prefix change (useful for Layer 1 recall experiments).
 pub fn swap_prefix_within_r5_class(sequence: &str, prefix_len: usize) -> String {
     let bytes: Vec<u8> = sequence
@@ -140,7 +140,7 @@ pub fn build_test_index(
     let params = BuildParams {
         minimizer,
         r5_k,
-        species_rule: r5duomer::fasta::SpeciesRule::Auto,
+        species_rule: r4duomer::fasta::SpeciesRule::Auto,
         duplicate_policy: DuplicatePolicy::Error,
     };
     let report = build_index(&[fasta], &index_path, &params).expect("build index");
@@ -157,5 +157,5 @@ pub fn open_index(path: &Path) -> IndexReader {
 
 /// Load all records of a FASTA file.
 pub fn load_fasta(path: &Path) -> Vec<FastaRecord> {
-    r5duomer::fasta::load_records(path).expect("load fasta")
+    r4duomer::fasta::load_records(path).expect("load fasta")
 }

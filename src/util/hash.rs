@@ -4,7 +4,7 @@
 //! bit-identical scores and rankings on every run and with every thread count.
 //! Floating-point accumulation is order dependent, therefore the iteration order
 //! of the counting maps must be deterministic too.  `std`'s default hasher is
-//! randomly seeded, so R5 DuoMer uses this fixed hasher instead.
+//! randomly seeded, so R4duomer uses this fixed hasher instead.
 
 use std::hash::{BuildHasherDefault, Hasher};
 

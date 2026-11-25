@@ -1,6 +1,6 @@
 //! Dense candidate-side scanning and table merging helpers.
 //!
-//! A candidate is scanned with the *same* dense R5 k-mer extraction as the query.
+//! A candidate is scanned with the *same* dense R4 k-mer extraction as the query.
 //! Only `key -> frequency` tables are compared; no positions, diagonals or chains
 //! exist in this module by design.
 

@@ -1,4 +1,4 @@
-//! Query-side R5 k-mer frequency table.
+//! Query-side R4 k-mer frequency table.
 //!
 //! The table is built once per query and shared read-only by all candidate
 //! comparisons of that query.  Only `key -> frequency` is stored; k-mer positions
@@ -7,7 +7,7 @@
 use crate::r5hash::kmer::{count_kmers, KmerScanStats};
 use crate::util::hash::FastMap;
 
-/// Dense R5 k-mer frequencies of one query sequence.
+/// Dense R4 k-mer frequencies of one query sequence.
 #[derive(Debug, Clone, Default)]
 pub struct QueryR5Table {
     pub k: u32,
@@ -28,12 +28,12 @@ impl QueryR5Table {
         self.stats = count_kmers(seq, k, &mut self.counts);
     }
 
-    /// Number of distinct R5 k-mer keys in the query.
+    /// Number of distinct R4 k-mer keys in the query.
     pub fn distinct_keys(&self) -> usize {
         self.counts.len()
     }
 
-    /// True when the query produced at least one valid R5 k-mer.
+    /// True when the query produced at least one valid R4 k-mer.
     pub fn has_kmers(&self) -> bool {
         self.stats.valid_kmers > 0
     }
@@ -45,7 +45,7 @@ mod tests {
 
     #[test]
     fn query_table_counts_frequencies() {
-        // R5 of "MACMAC" is "bbabba"; k=3 -> bba, bab, abb, bba.
+        // R4 of "MACMAC" is "bbabba"; k=3 -> bba, bab, abb, bba.
         let table = QueryR5Table::build(b"MACMAC", 3);
         assert_eq!(table.k, 3);
         assert_eq!(table.distinct_keys(), 3);

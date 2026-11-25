@@ -1,4 +1,4 @@
-//! Database document-frequency weighting for R5 k-mers.
+//! Database document-frequency weighting for R4 k-mers.
 //!
 //! ```text
 //! IDF(key) = ln((N + 1) / (df(key) + 1)) + 1
@@ -12,7 +12,7 @@
 //! The run summary always records which mode was used; uncomputed frequencies are
 //! never presented as IDF.
 
-/// How R5 k-mer weights are computed.
+/// How R4 k-mer weights are computed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FrequencyWeighting {
     /// Use database document frequencies (recommended, default).

@@ -18,7 +18,7 @@
 use crate::error::{R5Error, Result};
 
 /// File magic (version-independent).
-pub const MAGIC: [u8; 8] = *b"R5DUOMER";
+pub const MAGIC: [u8; 8] = *b"R5ORTHO\0";
 /// Current index schema version.
 pub const INDEX_VERSION: u32 = 1;
 /// Fixed header size in bytes.
@@ -27,7 +27,7 @@ pub const HEADER_SIZE: usize = 256;
 pub const PROTEIN_RECORD_SIZE: usize = 48;
 /// Size of one seed-directory record.
 pub const SEED_RECORD_SIZE: usize = 24;
-/// Size of one R5 document-frequency record.
+/// Size of one R4 document-frequency record.
 pub const R5_DF_RECORD_SIZE: usize = 12;
 /// Size of one source-file table entry (inside the strings section).
 pub const SOURCE_FILE_RECORD_SIZE: usize = 12;
@@ -143,7 +143,7 @@ impl IndexHeader {
         let magic = &bytes[0..8];
         if magic != MAGIC {
             return Err(R5Error::IndexFormat(
-                "bad magic bytes: not an R5 DuoMer index".to_string(),
+                "bad magic bytes: not an R4duomer index".to_string(),
             ));
         }
         let mut database_fingerprint = [0u8; 32];
@@ -194,7 +194,7 @@ impl IndexHeader {
         }
         if self.r5_mapping_version != crate::alphabet::r5::R5_MAPPING_VERSION {
             return Err(R5Error::IndexIncompatible(format!(
-                "R5 mapping version {} differs from the current version {}",
+                "R4 mapping version {} differs from the current version {}",
                 self.r5_mapping_version,
                 crate::alphabet::r5::R5_MAPPING_VERSION
             )));
@@ -263,7 +263,7 @@ impl IndexHeader {
         }
         if self.r5_df_section_len != self.r5_df_count * R5_DF_RECORD_SIZE as u64 {
             return Err(R5Error::IndexFormat(
-                "R5 DF section size does not match r5_df_count".to_string(),
+                "R4 DF section size does not match r5_df_count".to_string(),
             ));
         }
         if (self.source_file_count as usize) * SOURCE_FILE_RECORD_SIZE
@@ -354,7 +354,7 @@ impl SeedRecord {
     }
 }
 
-/// One R5 document-frequency record (sorted by `key`).
+/// One R4 document-frequency record (sorted by `key`).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct R5DfRecord {
     pub key: u64,
@@ -371,7 +371,7 @@ impl R5DfRecord {
 
     pub fn decode(bytes: &[u8]) -> Result<Self> {
         if bytes.len() < R5_DF_RECORD_SIZE {
-            return Err(R5Error::IndexFormat("truncated R5 DF record".to_string()));
+            return Err(R5Error::IndexFormat("truncated R4 DF record".to_string()));
         }
         Ok(R5DfRecord {
             key: get_u64(bytes, 0)?,

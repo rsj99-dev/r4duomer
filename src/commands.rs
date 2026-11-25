@@ -1,4 +1,4 @@
-//! Command implementations: build, search, all-vs-all, inspect, r5-encode.
+//! Command implementations: build, search, all-vs-all, inspect, r4-encode.
 
 use std::fs::File;
 use std::io::{BufWriter, Write};
@@ -98,7 +98,7 @@ fn layer2_params(args: &Layer2Args) -> Result<Layer2Params> {
 // ---------------------------------------------------------------------------
 
 fn print_build_report(report: &BuildReport) {
-    println!("R5 DuoMer index built");
+    println!("R4duomer index built");
     println!(
         "  index file                        : {}",
         report.index_path.display()
@@ -116,7 +116,7 @@ fn print_build_report(report: &BuildReport) {
     );
     println!("  postings                          : {}", report.postings);
     println!(
-        "  R5 document-frequency keys        : {} (r5_k={})",
+        "  R4 document-frequency keys        : {} (r5_k={})",
         report.r5_df_keys, report.params.r5_k
     );
     println!(
@@ -128,7 +128,7 @@ fn print_build_report(report: &BuildReport) {
         report.short_proteins
     );
     println!(
-        "  proteins without R5 k-mers        : {}",
+        "  proteins without R4 k-mers        : {}",
         report.no_r5_kmers
     );
     println!(
@@ -153,7 +153,7 @@ fn print_build_report(report: &BuildReport) {
     );
     println!();
     println!(
-        "Reuse this index with: r5duomer search --index {} --query queries.faa --out results.tsv",
+        "Reuse this index with: r4duomer search --index {} --query queries.faa --out results.tsv",
         report.index_path.display()
     );
 }
@@ -171,7 +171,7 @@ fn run_build(args: BuildArgs) -> Result<()> {
     };
     if !args.quiet {
         eprintln!(
-            "[r5duomer] building index from {} FASTA file(s) with {} thread(s)",
+            "[r4duomer] building index from {} FASTA file(s) with {} thread(s)",
             args.db.len(),
             pool.current_num_threads()
         );
@@ -325,7 +325,7 @@ fn run_search_core(config: SearchRunConfig<'_>) -> Result<()> {
                         flush_query_chunk(&mut chunk, &mut context)?;
                         chunk_bases = 0;
                         if !config.quiet && counters.queries % 1000 < QUERY_CHUNK_RECORDS as u64 {
-                            eprintln!("[r5duomer] processed {} queries", counters.queries);
+                            eprintln!("[r4duomer] processed {} queries", counters.queries);
                         }
                     }
                 }
@@ -382,14 +382,14 @@ fn run_search_core(config: SearchRunConfig<'_>) -> Result<()> {
         summary.write_json(path)?;
     }
 
-    println!("R5 DuoMer search");
+    println!("R4duomer search");
     println!(
         "  index                        : {} (fingerprint {})",
         config.index.path().display(),
         config.index.fingerprint()
     );
     println!(
-        "  database                     : {} proteins, {} residues, {} minimizer seeds, {} R5 DF keys",
+        "  database                     : {} proteins, {} residues, {} minimizer seeds, {} R4 DF keys",
         config.index.protein_count(),
         config.index.residue_count(),
         config.index.seed_count(),
@@ -445,12 +445,12 @@ fn run_search_core(config: SearchRunConfig<'_>) -> Result<()> {
     }
     if duplicate_query_ids > 0 {
         eprintln!(
-            "[r5duomer] warning: {duplicate_query_ids} duplicate query id(s) were processed independently"
+            "[r4duomer] warning: {duplicate_query_ids} duplicate query id(s) were processed independently"
         );
     }
     println!();
     println!(
-        "Note: r5_similarity_score is an R5 k-mer frequency similarity (weighted Jaccard), not an alignment statistic."
+        "Note: r5_similarity_score is an R4 k-mer frequency similarity (weighted Jaccard), not an alignment statistic."
     );
     Ok(())
 }
@@ -481,7 +481,7 @@ fn run_search(args: SearchArgs) -> Result<()> {
     verify_fingerprint(&index, args.expect_fingerprint.as_deref())?;
     if !args.quiet {
         eprintln!(
-            "[r5duomer] searching {} query file(s) against {} protein(s) with {} thread(s)",
+            "[r4duomer] searching {} query file(s) against {} protein(s) with {} thread(s)",
             args.query.len(),
             index.protein_count(),
             pool.current_num_threads()
@@ -569,7 +569,7 @@ fn run_all_vs_all(args: AllVsAllArgs) -> Result<()> {
         };
         if !args.quiet {
             eprintln!(
-                "[r5duomer] building derived index {} from {} file(s)",
+                "[r4duomer] building derived index {} from {} file(s)",
                 index_path.display(),
                 files.len()
             );
@@ -591,7 +591,7 @@ fn run_all_vs_all(args: AllVsAllArgs) -> Result<()> {
 
     if !args.quiet {
         eprintln!(
-            "[r5duomer] all-vs-all over {} protein(s) with {} thread(s)",
+            "[r4duomer] all-vs-all over {} protein(s) with {} thread(s)",
             index.protein_count(),
             pool.current_num_threads()
         );
@@ -616,7 +616,7 @@ fn run_all_vs_all(args: AllVsAllArgs) -> Result<()> {
 fn run_inspect(args: InspectArgs) -> Result<()> {
     let index = IndexReader::open(&args.index)?;
     let header = index.header();
-    println!("R5 DuoMer index");
+    println!("R4duomer index");
     println!("  path                      : {}", index.path().display());
     println!(
         "  index size                : {} ({} bytes)",
@@ -629,23 +629,23 @@ fn run_inspect(args: InspectArgs) -> Result<()> {
         header.aa_encoding_version
     );
     println!(
-        "  R5 mapping version        : {}",
+        "  R4 mapping version        : {}",
         header.r5_mapping_version
     );
     println!(
         "  minimizer k / w           : {} / {}",
         header.minimizer_k, header.minimizer_w
     );
-    println!("  R5 k                      : {}", header.r5_k);
+    println!("  R4 k                      : {}", header.r5_k);
     println!(
-        "  R5 key space (5^k)        : {}",
+        "  R4 key space (4^k)        : {}",
         crate::alphabet::r5::key_space(header.r5_k)
     );
     println!("  proteins                  : {}", header.protein_count);
     println!("  residues                  : {}", header.residue_count);
     println!("  minimizer seeds           : {}", header.seed_count);
     println!("  postings                  : {}", header.posting_count);
-    println!("  R5 DF keys                : {}", header.r5_df_count);
+    println!("  R4 DF keys                : {}", header.r5_df_count);
     println!("  source files              : {}", header.source_file_count);
     for (index_number, label) in index.source_files().iter().enumerate() {
         println!("    [{index_number}] {label}");
@@ -653,13 +653,13 @@ fn run_inspect(args: InspectArgs) -> Result<()> {
     println!("  database fingerprint      : {}", index.fingerprint());
     println!();
     println!(
-        "This index can be reused by `r5duomer search`; changing --r5-k requires rebuilding it."
+        "This index can be reused by `r4duomer search`; changing --r4-k requires rebuilding it."
     );
     Ok(())
 }
 
 // ---------------------------------------------------------------------------
-// r5-encode
+// r4-encode
 // ---------------------------------------------------------------------------
 
 fn run_r5_encode(args: R5EncodeArgs) -> Result<()> {
@@ -697,7 +697,7 @@ fn run_r5_encode(args: R5EncodeArgs) -> Result<()> {
         .map_err(|error| R5Error::msg(format!("write failed: {error}")))?;
     if let Some(path) = &args.out {
         eprintln!(
-            "[r5duomer] wrote {records} R5-encoded record(s) to {}",
+            "[r4duomer] wrote {records} R4-encoded record(s) to {}",
             path.display()
         );
     }
